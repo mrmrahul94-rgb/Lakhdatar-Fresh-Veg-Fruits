@@ -3,180 +3,219 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lakhdatar Fresh — Vegetables & Fruits (Kota)</title>
+  <title>Lakhdatar Fresh — 12-Min Vegetables & Fruits Delivery | Kota</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-lg">LF</div>
+  <!-- Blinkit-Style Sticky Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand + Delivery ETA -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-lg shadow-sm">
+            LF
+          </div>
+          <div>
+            <div class="font-black text-lg tracking-tight text-slate-900 leading-none">
+              Lakhdatar <span class="text-emerald-600">Fresh</span>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Kota Quick-Commerce</div>
+          </div>
+        </div>
+
+        <div class="hidden sm:block h-8 w-px bg-slate-200"></div>
+
+        <!-- Location & ETA Dropdown -->
         <div>
-          <div class="font-bold text-lg leading-tight">Lakhdatar Fresh</div>
-          <div class="text-xs text-emerald-200">Fresh Sabzi & Phal • Kota</div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-black uppercase tracking-wide text-slate-900" id="etaBadge">⚡ Delivery in 12 mins</span>
+          </div>
+          <select id="zoneSelect" onchange="updateZone()" class="text-xs text-slate-600 font-medium bg-transparent focus:outline-none cursor-pointer pr-2">
+            <option value="Shrinathpuram, Sector A, Kota|12">Shrinathpuram, Sector A, Kota ▼</option>
+            <option value="Mahaveer Nagar, Kota|15">Mahaveer Nagar, Kota ▼</option>
+            <option value="Keshavpura, Kota|18">Keshavpura, Kota ▼</option>
+            <option value="Kunhadi, Kota|22">Kunhadi, Kota ▼</option>
+          </select>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 bg-emerald-800 px-3 py-1.5 rounded-lg text-sm">
-        <span>📍</span>
-        <select id="zoneSelect" onchange="renderProducts()" class="bg-transparent text-white font-medium focus:outline-none">
-          <option value="Shrinathpuram, Sector A, Kota (12 mins)" class="text-slate-900">Shrinathpuram, Sector A (12 mins)</option>
-          <option value="Mahaveer Nagar, Kota (15 mins)" class="text-slate-900">Mahaveer Nagar (15 mins)</option>
-          <option value="Keshavpura, Kota (18 mins)" class="text-slate-900">Keshavpura (18 mins)</option>
-          <option value="Kunhadi, Kota (22 mins)" class="text-slate-900">Kunhadi (22 mins)</option>
-        </select>
+      <!-- Search Bar -->
+      <div class="order-3 md:order-2 w-full md:w-96 lg:w-[440px]">
+        <div class="relative">
+          <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+          <input id="searchInput" oninput="renderCatalog()" type="text"
+            placeholder='Search "tamatar", "aloo", "mango", "dhaniya"...'
+            class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="switchView('store')" id="btnStore" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-amber-400 text-slate-950">🛒 Storefront</button>
-        <button type="button" onclick="switchView('admin')" id="btnAdmin" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-emerald-800 text-white">🏪 Mandi Admin</button>
-        <button type="button" onclick="toggleCart(true)" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-emerald-950">
-          🧺 Cart (<span id="cartCount">0</span>) • ₹<span id="cartTotal">0</span>
+      <!-- Right Actions: Mode Toggle + Cart -->
+      <div class="order-2 md:order-3 flex items-center gap-2">
+        <button type="button" onclick="setMode('store')" id="tabStore"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">
+          Storefront
+        </button>
+        <button type="button" onclick="setMode('admin')" id="tabAdmin"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Mandi Admin
+        </button>
+        <button type="button" onclick="openCart(true)"
+          class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm">
+          <span>🛒</span>
+          <div class="text-left leading-tight">
+            <div id="navCartCount">0 items</div>
+            <div class="font-extrabold">₹<span id="navCartTotal">0</span></div>
+          </div>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Storefront -->
-  <main id="storeView" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-      <div class="lg:col-span-2 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-2xl p-6 flex flex-col justify-between">
+  <!-- STOREFRONT VIEW -->
+  <div id="storeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4">
+    
+    <!-- Promo Strip -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <div class="md:col-span-2 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white p-5 flex items-center justify-between shadow-sm">
         <div>
-          <span class="inline-block text-xs uppercase font-bold bg-amber-400 text-slate-950 px-2.5 py-1 rounded-full mb-2">Morning Mandi Live</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold">Fresh Sabzi & Phal — Fast Local Delivery</h1>
-          <p class="text-emerald-100 text-sm mt-1">Code <span class="font-mono font-bold bg-black/25 px-2 py-0.5 rounded">FRESH20</span> for ₹20 off • Free delivery above ₹199</p>
+          <span class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+            Subah Ki Taaza Mandi
+          </span>
+          <h1 class="text-xl sm:text-2xl font-black mt-1.5">Farm-Fresh Vegetables & Seasonal Fruits</h1>
+          <p class="text-xs sm:text-sm text-emerald-100 mt-1">
+            Apply <span class="font-mono font-bold bg-black/25 px-1.5 py-0.5 rounded">FRESH20</span> for flat ₹20 OFF • Free delivery above ₹199
+          </p>
         </div>
-        <div id="activeZoneBanner" class="mt-4 text-xs font-semibold text-amber-200">Delivering to: Shrinathpuram, Sector A, Kota (12 mins)</div>
+        <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-white/15 items-center justify-center text-3xl">
+          🥬
+        </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col justify-center">
-        <label class="text-xs font-bold uppercase text-slate-500 mb-2">Search Vegetables & Fruits</label>
-        <input id="searchInput" oninput="renderProducts()" type="text" placeholder="Search tomato, potato, mango..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        <div class="flex flex-wrap gap-2 mt-4" id="categoryTabs"></div>
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col justify-center">
+        <div class="text-xs font-black uppercase text-amber-800">Today's Mandi Guarantee</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">100% Handpicked & Hygienic</div>
+        <p class="text-xs text-slate-600 mt-1">Direct Kota mandi rates. Instant doorstep replacement if not fresh.</p>
       </div>
     </div>
 
-    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
-  </main>
+    <!-- Blinkit 2-Column Layout: Left Category Sidebar + Right Product Grid -->
+    <div class="flex flex-col md:flex-row gap-4 items-start">
+      
+      <!-- Category Sidebar -->
+      <aside id="categorySidebar" class="w-full md:w-52 bg-white rounded-2xl border border-slate-200 p-2 flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar shrink-0 sticky top-20">
+      </aside>
 
-  <!-- Admin View -->
-  <main id="adminView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6">
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <!-- Main Product Area -->
+      <section class="flex-1 w-full">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 id="sectionHeading" class="text-base sm:text-lg font-extrabold text-slate-900">All Fresh Produce</h2>
+          <span id="itemCountBadge" class="text-xs font-semibold text-slate-500">10 items</span>
+        </div>
+
+        <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MANDI ADMIN VIEW -->
+  <div id="adminView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4 mb-4">
         <div>
-          <h2 class="text-xl font-extrabold">Daily Mandi Rate & Stock Updater</h2>
-          <p class="text-sm text-slate-500">1kg rate badalne par baaki weights ke daam auto-update ho jayenge.</p>
+          <h2 class="text-xl font-black text-slate-900">Lakhdatar Fresh — Daily Mandi Rate Panel</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Subah ke 1kg mandi rate update karein; 250g, 500g, 1kg aur 2kg ke customer prices turant sync honge.</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="resetDefaultCatalog()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-bold">Reset Items</button>
-          <button type="button" onclick="saveAdminRates()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold">💾 Save Live Rates</button>
+          <button type="button" onclick="resetCatalog()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+            Reset Default
+          </button>
+          <button type="button" onclick="saveMandiRates()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            💾 Publish Live Rates
+          </button>
         </div>
       </div>
-      <div id="adminSavedMsg" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
-        ✅ Live mandi rates updated!
+
+      <div id="adminToast" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+        ✅ Mandi rates live update ho gaye hain! Storefront par check karein.
       </div>
+
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b text-slate-500">
-              <th class="py-2 pr-4">Item</th>
-              <th class="py-2 px-4">Category</th>
-              <th class="py-2 px-4">1kg Rate (₹)</th>
-              <th class="py-2 pl-4">Stock</th>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+              <th class="py-2.5 pr-4">Product</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3">1kg Mandi Rate (₹)</th>
+              <th class="py-2.5 pl-3">Availability</th>
             </tr>
           </thead>
-          <tbody id="adminRows"></tbody>
+          <tbody id="adminTableBody"></tbody>
         </table>
-      </div>
-    </div>
-  </main>
-
-  <!-- Cart Drawer -->
-  <div id="cartDrawer" class="fixed inset-0 bg-black/50 hidden z-40 justify-end">
-    <div class="bg-white w-full max-w-md h-full flex flex-col justify-between p-5 shadow-2xl overflow-y-auto">
-      <div>
-        <div class="flex items-center justify-between border-b pb-3 mb-4">
-          <h3 class="font-bold text-lg">Your Basket — Lakhdatar Fresh</h3>
-          <button type="button" onclick="toggleCart(false)" class="text-slate-600 font-bold px-2 py-1">✕</button>
-        </div>
-        <div id="cartError" class="hidden mb-3 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
-          ⚠️ Pehle kam se kam 1 item cart mein ADD karein.
-        </div>
-        <div id="cartItems" class="space-y-3 max-h-[45vh] overflow-y-auto"></div>
-      </div>
-
-      <div class="border-t pt-4 space-y-3 mt-4">
-        <div class="flex gap-2">
-          <input id="couponCode" type="text" placeholder="Coupon (FRESH20)" class="flex-1 px-3 py-2 border rounded-lg text-sm uppercase" />
-          <button type="button" onclick="applyCoupon()" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-semibold">Apply</button>
-        </div>
-        <div class="text-sm space-y-1">
-          <div class="flex justify-between"><span>Subtotal</span><span>₹<span id="summarySub">0</span></span></div>
-          <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-₹<span id="summaryDisc">0</span></span></div>
-          <div class="flex justify-between"><span>Delivery</span><span id="summaryDel">₹25</span></div>
-          <div class="flex justify-between font-bold text-base pt-1 border-t"><span>Total Payable</span><span>₹<span id="summaryFinal">0</span></span></div>
-        </div>
-        <button type="button" onclick="placeDemoOrder()" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm">
-          Place Order & Generate WhatsApp Slip
-        </button>
-        <div id="orderReceiptBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs space-y-2.5">
-          <div class="font-bold text-emerald-900 text-sm">✅ Order Placed! Status: Packing at Kota Hub</div>
-          <div id="orderReceiptText" class="bg-white p-2.5 rounded-lg border whitespace-pre-line font-mono text-[11px]"></div>
-          <div class="flex gap-2">
-            <a id="whatsappShareLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-lg bg-green-600 text-white font-bold">Send on WhatsApp</a>
-            <button type="button" onclick="copyOrderSlip()" class="py-2 px-3 rounded-lg bg-slate-800 text-white font-semibold">Copy Slip</button>
-          </div>
-          <div id="copyConfirm" class="hidden text-emerald-700 font-semibold">Copied!</div>
-        </div>
       </div>
     </div>
   </div>
 
-  <script>
-    const DEFAULT_PRODUCTS = [
-      { id: 1, name: "Desi Tamatar (Tomato)", cat: "Vegetables", rate1kg: 40, tag: "Farm Fresh", inStock: true },
-      { id: 2, name: "Pahadi Aloo (Potato)", cat: "Vegetables", rate1kg: 30, tag: "Daily Mandi", inStock: true },
-      { id: 3, name: "Hari Bhindi (Okra)", cat: "Vegetables", rate1kg: 50, tag: "Tender", inStock: true },
-      { id: 4, name: "Nasik Pyaz (Onion)", cat: "Vegetables", rate1kg: 36, tag: "Crisp", inStock: true },
-      { id: 5, name: "Alphonso Mango", cat: "Fruits", rate1kg: 180, tag: "Carbide Free", inStock: true },
-      { id: 6, name: "Robusta Banana", cat: "Fruits", rate1kg: 52, tag: "Ripe", inStock: true },
-      { id: 7, name: "Shimla Apple", cat: "Fruits", rate1kg: 160, tag: "Crunchy", inStock: true },
-      { id: 8, name: "Dhaniya Patti (Coriander)", cat: "Leafy & Herbs", rate1kg: 80, tag: "Morning Cut", inStock: true }
-    ];
+  <!-- SLIDE-OVER CART & CHECKOUT DRAWER -->
+  <div id="cartOverlay" class="fixed inset-0 bg-black/50 hidden z-40 justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl">
+      
+      <!-- Cart Header -->
+      <div class="p-4 border-b flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-black text-base text-slate-900">My Basket</h3>
+          <div class="text-xs text-emerald-700 font-semibold" id="cartEtaText">⚡ Shipment in 12 mins</div>
+        </div>
+        <button type="button" onclick="openCart(false)" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 font-bold text-sm">✕</button>
+      </div>
 
-    const WEIGHTS = [
-      { label: "250g", mult: 0.28 },
-      { label: "500g", mult: 0.52 },
-      { label: "1kg",  mult: 1.00 },
-      { label: "2kg",  mult: 1.92 }
-    ];
+      <!-- Cart Body -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Free Delivery Progress -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div id="freeDelMsg" class="text-xs font-bold text-emerald-900">Add ₹199 worth of items for FREE delivery!</div>
+          <div class="w-full h-2 bg-emerald-200 rounded-full mt-2 overflow-hidden">
+            <div id="freeDelBar" class="h-full bg-emerald-600 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
 
-    function loadProducts() {
-      try {
-        const raw = localStorage.getItem("lf_products_v2");
-        if (!raw) return [...DEFAULT_PRODUCTS];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_PRODUCTS];
-      } catch (e) {
-        localStorage.removeItem("lf_products_v2");
-        return [...DEFAULT_PRODUCTS];
-      }
-    }
+        <div id="cartValidationErr" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+          ⚠️ Basket khali hai! Pehle kam se kam 1 sabzi ya fal ADD karein.
+        </div>
 
-    let products = loadProducts();
-    let selectedCategory = "All";
-    let selectedWeights = {};
-    let cart = [];
-    let discount = 0;
-    let lastSlipText = "";
+        <div id="cartList" class="space-y-2.5"></div>
 
-    function getPrice(rate1kg, mult) {
-      return Math.max(5, Math.round(rate1kg * mult));
-    }
+        <!-- Customer Address & Payment -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="text-xs font-black uppercase text-slate-500">Delivery & Payment Details</div>
+          <input id="custName" type="text" placeholder="Customer Name (e.g. Rahul)" class="w-full px-3 py-2 rounded-lg border bg-white text-xs" />
+          <input id="custAddress" type="text" placeholder="House / Flat No., Landmark (Kota)" class="w-full px-3 py-2 rounded-lg border bg-white text-xs" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <label class="flex items-center gap-2 p-2 rounded-lg border bg-white text-xs font-bold cursor-pointer">
+              <input type="radio" name="payMode" value="UPI on Delivery / QR" checked /> UPI / QR
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg border bg-white text-xs font-bold cursor-pointer">
+              <input type="radio" name="payMode" value="Cash on Delivery" /> Cash (COD)
+            </label>
+          </div>
+        </div>
 
-    function renderCategories() {
-      const cats = ["All", "Vegetables", "Fruits", "Leafy & Herbs"];
-      document.getElementById("categoryTabs").innerHTML = cats.map(c =>
-        `<button type="button" onclick="setCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${selectedCategory === c ? "bg-emerald-700 text-
+        <!-- Coupon + Bill Details -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="couponInput" type="text" placeholder="Promo code (FRESH20)" class="flex-1 px-3 py-1.5 border rounded-lg text-xs uppercase font-bold" />
+            <button type="button" onclick="applyPromo()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Apply</button>
+          </div>
+          <div id="promoMsg" class="hidden text-xs font-semibold text-emerald-700"></div>
+
+          <div class="text-xs space-y-1.5 pt-2 border-t text-slate-600">
+            <div class="flex justify-between"><span>Items Total</span><span class="font-bold text-slate-900">₹<span id="billSub">0</span></span></div>
+            <div class="flex justify-between text-emerald-700"><span>Coupon Discount</span><span class="font-bold">-₹<span id="bill
